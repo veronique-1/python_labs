@@ -114,20 +114,17 @@ def student_from_dict(d: dict) -> dict:
     if not isinstance(d, dict):
         raise ValueError("Ожидался словарь для десериализации студента")
 
-    # Извлекаем только нужные ключи, если их нет - будут None и упадет валидация
-    fio = d.get("fio")
-    birthdate = d.get("birthdate")
-    group = d.get("group")
-    gpa = d.get("gpa")
+    # СНАЧАЛА строго проверяем исходный словарь (отловит лишние ключи вроде "phone")
+    validate_student(d)
 
-    # Приведение gpa к float (как в make_student)
-    if gpa is not None and not isinstance(gpa, bool):
-        try:
-            gpa = float(gpa)
-        except (ValueError, TypeError):
-            pass
-
-    return make_student(fio, birthdate, group, gpa)
+    # Если проверка прошла, теперь безопасно собираем запись.
+    # make_student еще раз приведет gpa к float и провалидирует.
+    return make_student(
+        d["fio"], 
+        d["birthdate"], 
+        d["group"], 
+        d["gpa"]
+    )
 
 if __name__ == "__main__":
 

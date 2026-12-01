@@ -76,3 +76,5 @@ if __name__ == "__main__":
         print(f"Успешно загружено корректных записей: {len(students_list)}")
     except ValueError as e:
         print(f"Ошибка: {e}")
+
+# python3 -m src.lab08.serialize

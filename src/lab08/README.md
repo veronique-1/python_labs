@@ -133,29 +133,26 @@ def student_to_dict(rec: dict) -> dict:
     return {field: rec[field] for field in STUDENT_FIELDS}
 ```
 
-`student_from_dict(d: dict) -> dict` — «Переводчик (на импорт)». Принимает словарь (например, прочитанный из JSON), аккуратно достает из него нужные поля, приводит gpa к числу и собирает запись через make_student. Если данных не хватает или они битые — упадет с ошибкой валидации.
+`student_from_dict(d: dict) -> dict` — «Строгий переводчик (на импорт)». Принимает словарь (например, прочитанный из JSON) и сразу передает его в validate_student. Это гарантирует, что в программу не попадут данные с лишними ключами (например, "phone") или отсутствующими полями. Если проверка прошла успешно, функция извлекает нужные поля и собирает запись через make_student.
 ```python 
 def student_from_dict(d: dict) -> dict:
     """Десериализует словарь, приводит типы и проверяет запись."""
     if not isinstance(d, dict):
         raise ValueError("Ожидался словарь для десериализации студента")
 
-    # Извлекаем только нужные ключи, если их нет - будут None и упадет валидация
-    fio = d.get("fio")
-    birthdate = d.get("birthdate")
-    group = d.get("group")
-    gpa = d.get("gpa")
+    # СНАЧАЛА строго проверяем исходный словарь (отловит лишние ключи вроде "phone")
+    validate_student(d)
 
-    # Приведение gpa к float (как в make_student)
-    if gpa is not None and not isinstance(gpa, bool):
-        try:
-            gpa = float(gpa)
-        except (ValueError, TypeError):
-            pass
-
-    return make_student(fio, birthdate, group, gpa)
+    # Если проверка прошла, теперь безопасно собираем запись.
+    # make_student еще раз приведет gpa к float и провалидирует.
+    return make_student(
+        d["fio"], 
+        d["birthdate"], 
+        d["group"], 
+        d["gpa"]
+    )
 ```
-## Пример работы:
+## Реализация models.py:
 ![фото](../../images/lab08/k.png)
 
 # B. src/lab08/serialize.py
@@ -217,3 +214,81 @@ def students_from_json(path: str | Path, on_error: str = "strict") -> list[dict]
 
     return students
 ```
+## Реализация serialize.py:
+
+### Политика обработки битых записей
+
+В функции `students_from_json` реализован параметр `on_error`, который позволяет выбрать одну из двух политик:
+
+-  **`strict` (по умолчанию):** Программа работает по принципу «всё или ничего». При обнаружении первой же некорректной записи выбрасывается исключение `ValueError` с указанием номера записи и конкретной причины. Это гарантирует, что в программу не попадут неверные данные.
+-  **`skip`:** Программа пропускает битые записи, продолжая обработку остальных. В конце в консоль выводится отчет: сколько записей было пропущено и по какой причине каждая из них отброшена. Это удобно для обработки «грязных» файлов, где нужно спасти максимум полезных данных.
+
+```python
+if __name__ == "__main__":
+    # Примеры запуска для демонстрации в README
+    input_file = "data/lab08/students_input.json"
+    output_file = "data/lab08/students_output.json"
+    bad_file = "data/lab08/students_bad.json"
+
+    print(f"1. Чтение из {input_file} и сохранение в {output_file}:")
+    try:
+        students_list = students_from_json(input_file)
+        print(f"Успешно загружено записей: {len(students_list)}")
+        students_to_json(students_list, output_file)
+        print("Сохранение прошло успешно.")
+    except Exception as e:
+        print(f"Ошибка: {e}")
+
+    print(f"\n2. Попытка загрузить файл с ошибками (strict) ({bad_file}):")
+    try:
+        students_from_json(bad_file, on_error="strict")
+    except ValueError as e:
+        print(f"Ошибка: {e}")
+
+    print(f"\n3. Попытка загрузить файл с ошибками (skip) ({bad_file}):")
+    try:
+        students_list = students_from_json(bad_file, on_error="skip")
+        print(f"Успешно загружено корректных записей: {len(students_list)}")
+    except ValueError as e:
+        print(f"Ошибка: {e}")
+
+# python3 -m src.lab08.serialize
+```
+![фото](../../images/lab08/k1.png)
+
+[Входной JSON](/data/lab08/students_input.json) -> [Полученный JSON](/data/lab08/students_output.json)
+```text
+До: 'gpa': 4
+После: 'gpa': 4.0
+```
+### Пример файла `students_bad.json`:
+```python
+[
+  {
+    "fio": "Сидоров Сидор Сидорович",
+    "birthdate": "2009-02-30",
+    "group": "БИВТ-26-6-1",
+    "gpa": 4.5
+  },
+  {
+    "fio": "Смирнова Анна Алексеевна",
+    "birthdate": "2008-08-15",
+    "group": "ББИ-26-6-2",
+    "gpa": 7.5
+  },
+  {
+    "fio": "Кузнецов Олег Петрович",
+    "birthdate": "2009-12-10",
+    "group": "БПМ-26-6-3",
+    "gpa": 4.0,
+    "phone": "+7-999-123-45-67"
+  }
+]
+```
+Почему именно эти ошибки?
+- Первая запись (Сидоров): Дата 2009-02-30. Февраль не может иметь 30 дней. Наш код использует date.fromisoformat, который сразу это заметит и выдаст ошибку.
+- Вторая запись (Смирнова): gpa: 7.5. Балл превышает максимально допустимый (5). Валидация это отловит.
+- Третья запись (Кузнецов): Добавлен лишний ключ "phone". Валидация в models.py проверяет set(rec) != set(STUDENT_FIELDS) и выдаст ошибку о лишних полях.
+
+Если запустить скрипт, в режиме strict он упадет на первой же записи, а в режиме skip — выведет красивый отчет по всем трем ошибкам (что мы и планировали для README).
+![Результат работы терминала](../../images/lab08/k1.png)
