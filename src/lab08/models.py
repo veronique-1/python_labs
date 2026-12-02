@@ -12,12 +12,18 @@ def validate_student(rec: dict) -> None:
         raise ValueError("Запись студента должна быть словарем")
 
     # Проверка ровно набора ключей
+    # Проверка ровно набора ключей
     if set(rec) != set(STUDENT_FIELDS):
         missing = [key for key in STUDENT_FIELDS if key not in rec]
         extra = [key for key in rec if key not in STUDENT_FIELDS]
-        raise ValueError(
-            f"Неверный набор полей: отсутствуют {missing}, лишние {extra}"
-        )
+        
+        error_msg = "Неверный набор полей"
+        if missing:
+            error_msg += f": отсутствуют {missing}"
+        if extra:
+            error_msg += f": лишние {extra}"
+            
+        raise ValueError(error_msg)
 
     # Валидация ФИО и группы
     for field in ("fio", "group"):
