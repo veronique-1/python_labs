@@ -152,7 +152,7 @@ def update_student(path: str | Path, fio: str, **fields) -> bool:
 
 - Проверка каждой записи — при чтении (load_students) каждая строка передаётся в student_from_dict из ЛР8 (там происходит полная валидация и приведение типов). При записи (save_students, add_student, update_student) используется validate_student. Это гарантирует, что в базе не окажется неверной даты, пустого ФИО или gpa вне диапазона 0–5.
 
-### Небольшое тестирование. test_lab09.py
+### Небольшое тестирование. test_lab09.py 💞
 ```python
 from src.lab09.group import ensure_storage, add_student
 
