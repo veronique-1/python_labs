@@ -56,14 +56,14 @@ def validate_student(rec: dict) -> None:
 
 def make_student(fio: str, birthdate: str, group: str, gpa: float) -> dict:
     """Создает проверенную запись студента."""
-    if isinstance(gpa, bool):
-        raise ValueError("gpa: ожидается число (int или float), не bool")
+    # if isinstance(gpa, bool):
+    #     raise ValueError("gpa: ожидается число (int или float), не bool")
     
-    # Пытаемся привести gpa к float (если пришла строка с числом)
-    try:
-        gpa_float = float(gpa)
-    except (ValueError, TypeError):
-        raise ValueError("gpa: невозможно преобразовать в число")
+    # # Пытаемся привести gpa к float (если пришла строка с числом)
+    # try:
+    #     gpa_float = float(gpa)
+    # except (ValueError, TypeError):
+    #     raise ValueError("gpa: невозможно преобразовать в число")
 
     rec = {
         "fio": fio.strip() if isinstance(fio, str) else fio,
