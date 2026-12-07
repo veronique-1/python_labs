@@ -1,6 +1,6 @@
 from src.lab09.group import ensure_storage, add_student
 
-path = 'data/lab09/students.csv'
+path = 'data/lab09/students0.csv'
 ensure_storage(path)
 
 add_student(path, {
