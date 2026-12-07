@@ -275,13 +275,48 @@ def main() -> int:
 
 if __name__ == '__main__':
     sys.exit(main())
-
-# python3 -m src.lab09.cli_students add --fio "Петров Петр" --birthdate "2008-05-15" --group "БИВТ-26-6-2" --gpa 4.8
-# python3 -m src.lab09.cli_students list
-# python3 -m src.lab09.cli_students list --sort gpa
-# python3 -m src.lab09.cli_students find --q "Петр"
-# python3 -m src.lab09.cli_students update --fio "Петров Петр" --gpa 5.0
-# python3 -m src.lab09.cli_students remove --fio "Александра Александровна"
 ```
 ### Пример работы:
+
 ![фото](../../images/lab09/CLI.png)
+
+### Сценарий работы CLI
+
+- 1. Добавление студента
+python3 -m src.lab09.cli_students add --fio "Петров Петр" --birthdate "2008-05-15" --group "БИВТ-26-6-2" --gpa 4.8
+Добавлен: Петров П. (БИВТ-26-6-2), 18 лет, GPA 4.80
+
+- 2. Просмотр всех студентов
+python3 -m src.lab09.cli_students list
+Вероника Р. (БИВТ-26-6-3), 18 лет, GPA 5.00
+Александра А. (БИВТ-26-6-19), 17 лет, GPA 3.10
+Константин К. (БИВТ-26-6-1), 19 лет, GPA 4.50
+Петров П. (БИВТ-26-6-2), 18 лет, GPA 4.80
+
+- 3. Просмотр с сортировкой по GPA
+python3 -m src.lab09.cli_students list --sort gpa
+Александра А. (БИВТ-26-6-19), 17 лет, GPA 3.10
+Константин К. (БИВТ-26-6-1), 19 лет, GPA 4.50
+Петров П. (БИВТ-26-6-2), 18 лет, GPA 4.80
+Вероника Р. (БИВТ-26-6-3), 18 лет, GPA 5.00
+
+- 4. Поиск по подстроке
+python3 -m src.lab09.cli_students find --q "Петр"
+Петров П. (БИВТ-26-6-2), 18 лет, GPA 4.80
+
+- 5. Обновление GPA
+python3 -m src.lab09.cli_students update --fio "Петров Петр" --gpa 5.0
+Запись обновлена
+
+- 6. Удаление
+python3 -m src.lab09.cli_students remove --fio "Александра Александровна"
+Удалено: 1
+
+### Итоговый students.csv
+
+```
+fio,birthdate,group,gpa
+Вероника Рудь,2008-07-31,БИВТ-26-6-3,5.0
+Константин Константинов,2007-09-09,БИВТ-26-6-1,4.5
+Петров Петр,2008-05-15,БИВТ-26-6-2,5.0
+```
