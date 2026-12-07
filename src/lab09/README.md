@@ -179,4 +179,4 @@ except ValueError as e:
 
 # python3 -m src.lab09.test_lab09
 ```
-![фото](../../images/lab09/test_lab09.png)
+![фото](../../images/lab09/testlab09.png)
