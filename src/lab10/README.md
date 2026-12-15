@@ -450,7 +450,9 @@ if __name__ == "__main__":
 # python3 -m src.lab10.bench
 ```
 ![фото](../../images/lab10/image3.png)
+
 Результат в `data/lab10/bench.csv`
+
 [Таблица замеров CSV](/data/lab10/bench.csv)
 
 ### Выводы по бенчмаркам
