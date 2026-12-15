@@ -189,7 +189,7 @@ if __name__ == "__main__":
 ![фото](../../images/lab10/image1.png)
 `is_balanced(s)` проверяет правильность вложенности скобок `()`, `[]`, `{}` за один проход со стеком (остальные символы пропускаются): открывающие кладутся в стек, при закрывающей проверяется и снимается парная вершина, в конце стек должен быть пуст.
 
-## 🔗 src/lab10/linked_list.py (linked list = «связный список»)
+## 🚂 src/lab10/linked_list.py (linked list = «связный список»)
 
 ``` python
 """
@@ -372,3 +372,89 @@ if __name__ == "__main__":
 
 ![фото](../../images/lab10/image2.png)
 `ll_repr` печатает цепочку узлов в виде `[значение] -> ... -> None`, а `ll_reverse` разворачивает её на месте: три ссылки `prev / cur / nxt` переставляют `next` каждого узла назад за `O(n)` времени и `O(1)` доп. памяти.
+
+## ⏰ src/lab10/bench.py (bench = benchmark, «замер/бенчмарк» — файл с замерами производительности)
+
+``` python
+"""
+Замеры через timeit на n = 10_000 и 100_000; результат — таблицей в консоль
+и в data/lab10/bench.csv.
+"""
+
+import timeit
+from collections import deque
+
+from src.lab04.io_txt_csv import ensure_parent_dir, write_csv
+from src.lab10.linked_list import ll_prepend
+
+SIZES = (10_000, 100_000)
+OUT_CSV = "data/lab10/bench.csv"
+HEADER = ("operation", "n", "list_seconds", "deque_or_ll_seconds", "speedup")
+
+
+def bench_queue(n: int) -> tuple[float, float]:
+    """Измерить n удалений из начала list и deque."""
+    values = list(range(n))
+    q = deque(range(n))
+    t_list = timeit.timeit(lambda: values.pop(0), number=n)
+    t_deque = timeit.timeit(lambda: q.popleft(), number=n)
+    return t_list, t_deque
+
+
+def bench_prepend(n: int) -> tuple[float, float]:
+    """Измерить n вставок в начало list и связного списка."""
+    t_list = timeit.timeit(
+        "values.insert(0, 1)",
+        setup="values = []",
+        number=n,
+    )
+    t_ll = timeit.timeit(
+        "head = ll_prepend(head, 1)",
+        setup="head = None",
+        number=n,
+        globals={"ll_prepend": ll_prepend},
+    )
+    return t_list, t_ll
+
+
+def print_table(rows: list[tuple]) -> None:
+    """Напечатать таблицу времени и ускорения."""
+    print(f"{'operation':<12} {'n':>8} {'list, c':>12} {'deque/ll, c':>14} {'раз':>10}")
+    print("-" * 60)
+    for operation, n, t_list, t_other, speedup in rows:
+        print(f"{operation:<12} {n:>8} {t_list:>12} {t_other:>14} {speedup:>10}")
+
+
+def main() -> None:
+    """Сравнить структуры и сохранить CSV."""
+    rows = []
+    for n in SIZES:
+        for operation, fn in (("queue", bench_queue), ("prepend", bench_prepend)):
+            t_list, t_other = fn(n)
+            rows.append((
+                operation,
+                n,
+                f"{t_list:.6f}",
+                f"{t_other:.6f}",
+                f"{t_list / t_other:.2f}",
+            ))
+    print_table(rows)
+    ensure_parent_dir(OUT_CSV)
+    write_csv(rows, OUT_CSV, header=HEADER)
+    print("\nСохранено:", OUT_CSV)
+
+
+if __name__ == "__main__":
+    main()
+
+# python3 -m src.lab10.bench
+```
+![фото](../../images/lab10/image3.png)
+Результат в `data/lab10/bench.csv`
+[Таблица замеров CSV](/data/lab10/bench.csv)
+
+### Выводы по бенчмаркам
+
+**Очередь: `deque` быстрее `list`.** На `100 000` удалений `list.pop(0)` оказался примерно в `235.66` раз медленнее `deque.popleft()`. Причина в том, что `list` — это непрерывный массив, и удаление первого элемента сдвигает все оставшиеся `n-1` элементов влево (`O(n)` на операцию, `O(n²)` на серию). `deque` устроен как двусвязный список блоков: `popleft()` просто отцепляет левый край за `O(1)`, поэтому серия из `n` удалений занимает `O(n)`.
+
+**Вставка в начало: `ll_prepend` быстрее `list.insert(0, x)`.** На `100 000` вставок `list.insert(0, x)` оказался примерно в `117.73` раз медленнее `ll_prepend`. `list.insert(0, x)` сдвигает все уже добавленные элементы (`O(n)` на операцию, `O(n²)` на серию). `ll_prepend` создаёт новый узел со ссылкой на прежнюю голову за `O(1)` независимо от длины списка, поэтому серия из `n` вставок занимает `O(n)`. При росте `n` с `10 000` до `100 000` время `ll_prepend` выросло примерно в `10.7` раза — линейно, а не квадратично.
