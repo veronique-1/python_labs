@@ -5,12 +5,13 @@
 
 import timeit
 from collections import deque
+from pathlib import Path
 
 from src.lab04.io_txt_csv import ensure_parent_dir, write_csv
 from src.lab10.linked_list import ll_prepend
 
 SIZES = (10_000, 100_000)
-OUT_CSV = "data/lab10/bench.csv"
+OUT_CSV = Path(__file__).resolve().parents[2] / "data" / "lab10" / "bench.csv"
 HEADER = ("operation", "n", "list_seconds", "deque_or_ll_seconds", "speedup")
 
 
@@ -61,8 +62,8 @@ def main() -> None:
                 f"{t_list / t_other:.2f}",
             ))
     print_table(rows)
-    ensure_parent_dir(OUT_CSV)
-    write_csv(rows, OUT_CSV, header=HEADER)
+    ensure_parent_dir(str(OUT_CSV))
+    write_csv(rows, str(OUT_CSV), header=HEADER)
     print("\nСохранено:", OUT_CSV)
 
 
